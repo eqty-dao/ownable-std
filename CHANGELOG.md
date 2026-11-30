@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.12.0](https://github.com/eqty-dao/ownable-std/compare/ownable-std-v0.11.0...ownable-std-v0.12.0) - 2026-11-30
+
+### Added
+
+- [**breaking**] remove retired lock message macros
+
 ## [0.11.0](https://github.com/eqty-dao/ownable-std/compare/ownable-std-v0.10.0...ownable-std-v0.11.0) - 2026-11-24
 
 ### Added
