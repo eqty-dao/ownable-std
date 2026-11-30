@@ -166,21 +166,6 @@ pub fn ownables_transfer(metadata: TokenStream, input: TokenStream) -> TokenStre
     ownables_transfer_impl(input.into()).into()
 }
 
-/// Adds `Lock {}` to an `ExecuteMsg` enum.
-#[proc_macro_attribute]
-pub fn ownables_lock(metadata: TokenStream, input: TokenStream) -> TokenStream {
-    parse_macro_input!(metadata as Nothing);
-    extend_enum_with_variants_impl(
-        input.into(),
-        quote! {
-            enum ExecuteMsg {
-                Lock {},
-            }
-        },
-    )
-    .into()
-}
-
 /// Adds `Consume { consumer_id: Option<String> }` to an `ExecuteMsg` enum.
 /// Historical consume messages without a destination still deserialize for replay.
 #[proc_macro_attribute]
@@ -245,21 +230,6 @@ pub fn ownables_query_widget_state(metadata: TokenStream, input: TokenStream) ->
         quote! {
             enum QueryMsg {
                 GetWidgetState {},
-            }
-        },
-    )
-    .into()
-}
-
-/// Adds `IsLocked {}` to a `QueryMsg` enum.
-#[proc_macro_attribute]
-pub fn ownables_query_locked(metadata: TokenStream, input: TokenStream) -> TokenStream {
-    parse_macro_input!(metadata as Nothing);
-    extend_enum_with_variants_impl(
-        input.into(),
-        quote! {
-            enum QueryMsg {
-                IsLocked {},
             }
         },
     )
