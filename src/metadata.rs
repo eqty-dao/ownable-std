@@ -64,7 +64,8 @@ pub struct Metadata {
     pub youtube_url: Option<String>,
 }
 
-/// NFT reference used by ownables.
+/// External NFT identity associated with an Ownable.
+/// The optional lock_service field preserves legacy metadata and does not enable locking.
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq, JsonSchema)]
 pub struct NFT {
     pub network: String,

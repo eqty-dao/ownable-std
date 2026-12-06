@@ -270,7 +270,7 @@ pub fn ownables_query_consumer_of(metadata: TokenStream, input: TokenStream) -> 
 /// InstantiateMsg {
 ///     pub ownable_id: String,
 ///     pub package: String,
-///     pub nft: Option<NFT>,
+///     pub nft: Option<NFT>, // Optional external NFT identity.
 ///     pub ownable_type: Option<String>,
 ///     pub network_id: u32,
 /// }
