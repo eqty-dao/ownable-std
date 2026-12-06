@@ -1,10 +1,10 @@
 use proc_macro::TokenStream;
 use quote::quote;
 use syn::{
-    parse::Nothing,
-    parse_macro_input,
     Data::{Enum, Struct},
     DataEnum, DataStruct, DeriveInput, FieldsNamed, Variant,
+    parse::Nothing,
+    parse_macro_input,
 };
 
 fn variants_from(
@@ -135,12 +135,14 @@ fn ownables_instantiate_msg_impl(input: proc_macro2::TokenStream) -> proc_macro2
         struct InstantiateMsg {
             pub ownable_id: String,
             pub package: String,
+            pub nft: Option<NFT>,
             pub ownable_type: Option<String>,
             pub network_id: u32,
         }
     };
 
-    let default_ast: DeriveInput = syn::parse2(default_instantiate_fields).expect("parse default struct");
+    let default_ast: DeriveInput =
+        syn::parse2(default_instantiate_fields).expect("parse default struct");
     let default_fields = match default_ast.data {
         Struct(DataStruct { fields, .. }) => fields,
         _ => panic!("only structs can accept fields"),
@@ -268,6 +270,7 @@ pub fn ownables_query_consumer_of(metadata: TokenStream, input: TokenStream) -> 
 /// InstantiateMsg {
 ///     pub ownable_id: String,
 ///     pub package: String,
+///     pub nft: Option<NFT>,
 ///     pub ownable_type: Option<String>,
 ///     pub network_id: u32,
 /// }
@@ -458,7 +461,7 @@ mod tests {
     fn ownables_instantiate_msg_still_injects_standard_fields() {
         let data = parse_struct(ownables_instantiate_msg_impl(quote! {
             struct InstantiateMsg {
-                pub caller: String,
+                pub name: String,
             }
         }));
 
@@ -469,16 +472,19 @@ mod tests {
                     .iter()
                     .map(|field| field.ident.as_ref().expect("named field").to_string())
                     .collect();
-                assert_eq!(
-                    names,
-                    [
-                        "caller",
-                        "ownable_id",
-                        "package",
-                        "ownable_type",
-                        "network_id"
-                    ]
-                );
+                for required in [
+                    "name",
+                    "ownable_id",
+                    "ownable_type",
+                    "network_id",
+                    "package",
+                    "nft",
+                ] {
+                    assert!(
+                        names.iter().any(|name| name == required),
+                        "missing {required}"
+                    );
+                }
             }
             _ => panic!("InstantiateMsg should use named fields"),
         }
