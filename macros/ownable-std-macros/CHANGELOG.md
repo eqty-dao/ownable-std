@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.13.0](https://github.com/eqty-dao/ownable-std/compare/ownable-std-macros-v0.12.0...ownable-std-macros-v0.13.0) - 2026-12-06
+
+### Added
+
+- expose optional external NFT identity in standard messages
+
+### Other
+
+- Revert "feat!: remove NFT identity from shared types"
+
 ## [0.12.0](https://github.com/eqty-dao/ownable-std/compare/ownable-std-macros-v0.11.0...ownable-std-macros-v0.12.0) - 2026-11-30
 
 ### Added
