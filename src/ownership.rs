@@ -19,6 +19,14 @@ pub struct InfoResponse {
     pub ownable_type: Option<String>,
 }
 
+/// NFT-mode info. Ownership is resolved on the NFT chain, outside Wasm state.
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, JsonSchema)]
+pub struct NftInfoResponse {
+    pub issuer: Addr,
+    pub nft: crate::metadata::NFT,
+    pub ownable_type: String,
+}
+
 /// Types that can provide an owner address for ownership checks.
 pub trait OwnerAddress {
     fn owner_address(&self) -> &Addr;

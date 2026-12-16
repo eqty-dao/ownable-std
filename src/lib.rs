@@ -16,7 +16,7 @@ pub use ingest::{
 pub use metadata::{
     Metadata, NFT, NftInput, derive_rgb_values, get_random_color, package_title_from_name, rgb_hex,
 };
-pub use ownership::{InfoResponse, OwnableInfo, OwnerAddress, ensure_owner};
+pub use ownership::{InfoResponse, NftInfoResponse, OwnableInfo, OwnerAddress, ensure_owner};
 pub use register::{
     EncodePublicEventRequest, PublicEvent, PublicEventError, decode_abi, decode_abi_for,
     encode_abi, require_event_type,
