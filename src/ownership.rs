@@ -103,8 +103,7 @@ mod tests {
         response.nft = Some(crate::NFT {
             network: "eip155:84532".into(),
             address: "nft-contract".into(),
-            id: 77u128.into(),
-            lock_service: None,
+            id: cosmwasm_std::Uint256::from(77u64),
         });
         let bound = serde_json::to_value(&response).unwrap();
         assert_eq!(bound["nft"]["network"], "eip155:84532");
