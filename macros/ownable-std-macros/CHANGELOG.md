@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.14.0](https://github.com/eqty-dao/ownable-std/compare/ownable-std-macros-v0.13.0...ownable-std-macros-v0.14.0) - 2026-12-21
+
+### Added
+
+- [**breaking**] derive NFT identity and expose ownerless NFT info
+
 ## [0.13.0](https://github.com/eqty-dao/ownable-std/compare/ownable-std-macros-v0.12.0...ownable-std-macros-v0.13.0) - 2026-12-06
 
 ### Added
