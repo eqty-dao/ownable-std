@@ -19,6 +19,14 @@ pub struct InfoResponse {
     pub ownable_type: Option<String>,
 }
 
+/// NFT-mode info. Ownership is resolved on the NFT chain, outside Wasm state.
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, JsonSchema)]
+pub struct NftInfoResponse {
+    pub issuer: Addr,
+    pub nft: crate::metadata::NFT,
+    pub ownable_type: String,
+}
+
 /// Types that can provide an owner address for ownership checks.
 pub trait OwnerAddress {
     fn owner_address(&self) -> &Addr;
@@ -103,8 +111,7 @@ mod tests {
         response.nft = Some(crate::NFT {
             network: "eip155:84532".into(),
             address: "nft-contract".into(),
-            id: 77u128.into(),
-            lock_service: None,
+            id: cosmwasm_std::Uint256::from(77u64),
         });
         let bound = serde_json::to_value(&response).unwrap();
         assert_eq!(bound["nft"]["network"], "eip155:84532");

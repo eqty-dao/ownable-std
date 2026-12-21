@@ -1,6 +1,7 @@
-use cosmwasm_std::Uint128;
+use cosmwasm_std::{StdError, StdResult, Uint256};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
+use sha3::{Digest, Keccak256};
 
 /// convert an ownable package name into a display title
 /// e.g. `ownable-my-first` -> `My First`
@@ -65,18 +66,69 @@ pub struct Metadata {
 }
 
 /// External NFT identity associated with an Ownable.
-/// The optional lock_service field preserves legacy metadata and does not enable locking.
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq, JsonSchema)]
 pub struct NFT {
     pub network: String,
-    pub id: Uint128,
+    pub id: Uint256,
     pub address: String,
-    pub lock_service: Option<String>,
+}
+
+/// NFT contract selected when forging an Ownable. The contract derives its token ID.
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, JsonSchema)]
+pub struct NftInput {
+    pub network: String,
+    pub address: String,
+}
+
+impl NftInput {
+    /// Match Anchor's subject: Keccak-256 of the decoded hexadecimal Ownable ID.
+    pub fn into_nft(self, ownable_id: &str) -> StdResult<NFT> {
+        let bytes = hex::decode(ownable_id.strip_prefix("0x").unwrap_or(ownable_id))
+            .map_err(|error| StdError::msg(format!("Invalid hexadecimal Ownable ID: {error}")))?;
+        if bytes.is_empty() {
+            return Err(StdError::msg("Ownable ID must not be empty"));
+        }
+        let subject: [u8; 32] = Keccak256::digest(&bytes).into();
+        Ok(NFT {
+            network: self.network,
+            address: self.address,
+            id: Uint256::from_be_bytes(subject),
+        })
+    }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn nft_id_matches_anchor_subject_and_preserves_all_256_bits() {
+        let input = NftInput {
+            network: "eip155:84532".into(),
+            address: "nft-contract".into(),
+        };
+        let nft = input.clone().into_nft("00").unwrap();
+        assert_eq!(
+            hex::encode(nft.id.to_be_bytes()),
+            "bc36789e7a1e281436464229828f817d6612f7b477d66591ff96a9e064bcc98a"
+        );
+        assert_eq!(input.into_nft("0x00").unwrap(), nft);
+        assert!(nft.id > Uint256::from(u128::MAX));
+        let json = serde_json::to_value(&nft).unwrap();
+        assert_eq!(json.as_object().unwrap().len(), 3);
+        assert_eq!(serde_json::from_value::<NFT>(json).unwrap(), nft);
+    }
+
+    #[test]
+    fn nft_id_rejects_empty_or_non_hexadecimal_ownable_ids() {
+        let input = NftInput {
+            network: "eip155:84532".into(),
+            address: "nft-contract".into(),
+        };
+        for id in ["", "0x", "not-hex", "0"] {
+            assert!(input.clone().into_nft(id).is_err());
+        }
+    }
 
     #[test]
     fn rgb_hex_formats_correctly() {
